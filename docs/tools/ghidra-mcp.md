@@ -123,7 +123,7 @@ reboot, or is never written when a launcher dies mid-start.
 ## Which agents reach it, and with what
 
 The `/workorder` phase agents that research or decide (`planner` and its
-effort variants, `implementer`, `implementer-medium`, `consultant`,
+effort variants, `implementer`, `implementer-medium`, `implementer-xhigh`, `consultant`,
 `consultant-max`) list the server's read tools, the set `AGENT_READ_TOOLS`
 names, in their `tools:` lines, as `mcp__ghidra__<tool>`: search, list, decompile, xrefs, callers, callees, call
 graph, function info and status. The verifier, the scribe, `live-operator`

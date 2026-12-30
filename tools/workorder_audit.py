@@ -318,16 +318,19 @@ SHELL_TOOLS = {"Bash", "PowerShell"}
 EDIT_TOOLS = {"Edit", "Write"}
 
 # List prices, $ per million tokens: (input, output, cache read), as published
-# 2026-10 (the `claude-api` skill's model table). A cache write bills
+# 2026-12 (the `claude-api` skill's model table). A cache write bills
 # CACHE_WRITE_MULTIPLIER x input. These are for comparing roles and tiers with
 # each other, not an invoice: a subscription does not bill per token. Price is
 # why the tiers are where they are -- 92-99% of every role's tokens here are
-# cache reads, and Opus 5.5 reads cache at Sonnet 5's price.
+# cache reads. Sonnet 5.5 and 5.6 read cache at $0.10, half of Opus's price
+# (this table had Sonnet 5.5 at $0.20 until 2026-12-30).
 MODEL_PRICES = {
     "claude-fable-5-1": (10.0, 50.0, 0.25),
+    "claude-opus-5-6": (4.0, 20.0, 0.20),
     "claude-opus-5-5": (4.0, 20.0, 0.20),
     "claude-opus-5": (5.0, 25.0, 0.50),
-    "claude-sonnet-5-5": (2.0, 10.0, 0.20),
+    "claude-sonnet-5-6": (2.0, 10.0, 0.10),
+    "claude-sonnet-5-5": (2.0, 10.0, 0.10),
     "claude-sonnet-5": (2.0, 10.0, 0.20),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),
     "claude-haiku-4-5-20251001": (1.0, 5.0, 0.10),

@@ -54,6 +54,7 @@ PHASE_AGENTS = {
     "planner-max",
     "implementer",
     "implementer-medium",
+    "implementer-xhigh",
     "consultant",
     "consultant-max",
 }

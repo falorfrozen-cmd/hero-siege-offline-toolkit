@@ -4,8 +4,10 @@ Read this when choosing or changing a tier, or when a cost question comes up. `S
 
 Set in each agent's frontmatter, with an `effort:` beside every tier that
 takes one: `planner` opus/high, `implementer` opus/high, `consultant`
-opus/xhigh, `instrument-blindness-reviewer` opus/high, the other reviewers and
-`live-operator` opus/medium, `verifier` haiku/medium, `scribe` haiku/low.
+opus/xhigh, `instrument-blindness-reviewer` opus/high, `sdk-contract-reviewer`,
+`tauri-command-reviewer` and `live-operator` opus/medium,
+`docs-sync-reviewer` and `decompile-output-guard` sonnet/medium,
+`verifier` haiku/medium, `scribe` haiku/low.
 Override the model for one run by passing `model` on the Agent call.
 Effort has no per-call override on the Agent tool, which is why it is pinned
 — an agent without one inherits whatever the session runs at.
@@ -15,7 +17,8 @@ Effort has no per-call override on the Agent tool, which is why it is pinned
 `py -3 tools/sync_agent_tooling.py` writes one `<agent>-<level>.md` for each,
 same body, own `name:` and `effort:`; `tests/test_agent_tooling_sync.py`
 fails a variant that drifted from its source. Today: `planner-medium`,
-`planner-xhigh`, `planner-max`, `implementer-medium`, `consultant-max`.
+`planner-xhigh`, `planner-max`, `implementer-medium`,
+`implementer-xhigh`, `consultant-max`.
 Spawn the variant by name, in a driver's `Agent` call and in
 `workorder-rounds.js` alike. A Workflow `agent()` call does accept an
 `effort` option, but whether it beats the agent's own pinned `effort:` is
@@ -37,6 +40,55 @@ the hard calls already go to `consultant` and replans to the planner, and the
 driver failures the audit recorded (R10) were discipline, not reasoning,
 which more effort does not fix. Chosen 2026-10-06 (#436), not measured.
 
+## The 5.6 models (2026-12-30, #577)
+
+`opus` now resolves to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6, at
+the 5.5 models' prices, so every agent moved to them with no file changed.
+Artificial Analysis Intelligence Index v5.1, as Intelligence Index / cost per
+task. The figures were read on 2026-12-23 for the sister project ExilePact2,
+whose pipeline is a port of this one:
+
+| Effort | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 | Fable 5.2 |
+|---|---|---|---|---|
+| max | 64.8 / $11.56 | 59.1 / $7.89 | 34.1 / $2.28 | 61.6 / $32.63 |
+| xhigh | 62.0 / $3.48 | 57.4 / $2.83 | 31.2 / $1.33 | 59.0 / $18.26 |
+| high | 61.2 / $2.20 | 54.2 / $1.42 | 26.3 / $0.84 | 58.1 / $11.00 |
+| medium | 58.9 / $1.62 | 49.1 / $0.74 | 22.1 / $0.46 | 53.5 / $4.61 |
+| low | 58.7 / $1.44 | 45.9 / $0.56 | 17.2 / $0.18 | 50.6 / $3.74 |
+
+v5.1 is a new index: do not compare these scores with the 5.5 figures below.
+
+- **`implementer-xhigh` runs the two hard triage rows** (concurrency, unknown
+  mechanism), which had run `implementer` at `high`. A benchmark gain of 0.8
+  for 1.6x the cost per task is small, so it is spent only where a wrong
+  implementation costs a live session or a race nobody reproduces.
+- **`docs-sync-reviewer` and `decompile-output-guard` run `sonnet`/`medium`.**
+  ExilePact2 replayed seven past docs reviews that had blocked on Sonnet 5.6,
+  and the four it did not match on Opus 5.6 as well: on those four each model
+  missed two problems outright, for $1.73 against $4.01. Opus was clearly
+  better on one, a broken test, which `verifier` and the final full suite also
+  catch. The guard had never blocked there, so it was tried on two made-up
+  changes; both models blocked on both invented listings. That is evidence
+  from another repository's reviews, and thin for the guard, whose rule has
+  the highest stakes here. To undo, set `model: opus` in the two agent files
+  and run the sync.
+- **`sdk-contract-reviewer`, `tauri-command-reviewer`,
+  `instrument-blindness-reviewer` and `live-operator` stay on `opus`.** None
+  was trialled on Sonnet, and the first two do not exist in ExilePact2.
+- **Planners, `consultant`, `verifier` and `scribe` keep their tier.** `max`
+  costs 3.3x `xhigh` for 2.8 points, so it stays with the second replan and
+  the hard-row consultation. Opus `low` scores level with `medium` for 11%
+  less, too little to give up `medium`'s margin unmeasured.
+- **Sonnet's cache reads cost $0.10**, half of Opus's, not the $0.20 this file
+  and `MODEL_PRICES` carried for Sonnet 5.5. Arguments below that call the two
+  equal understate Sonnet's saving; the implementer's move to `opus` rested on
+  its token tail as well, and is unchanged.
+
+None of these tiers is measured on this pipeline yet; `workorder_audit.py
+--calibrate` over sessions after 2026-12-30 will say whether they hold.
+
+## Earlier decisions
+
 **Fable left this pipeline on 2026-10-05**, when the owner's license
 stopped carrying it. Every place it held — the two hard triage rows, the
 second replan, the consultant on a hard row — now holds the `opus` variant
@@ -44,7 +96,7 @@ one or two effort levels up, per the table above. Its price row below
 stays, because `workorder_audit.py` still prices older transcripts that
 ran it.
 
-**Where Opus 5.5 fits (2026-09-22).** `opus` resolves to Claude Opus 5.5; it
+**Where Opus 5.5 fits (2026-09-22).** `opus` then resolved to Claude Opus 5.5; it
 did so already for the last sessions of the calibration set, with no file
 changed. What it changes is the price, and price is what the tiers were
 chosen by. List prices per million tokens (input / output / cache read):
@@ -52,9 +104,9 @@ chosen by. List prices per million tokens (input / output / cache read):
 | Model | In | Out | Cache read |
 |---|---|---|---|
 | Fable 5.1 (`fable`) | $10 | $50 | $0.25 |
-| Opus 5.5 (`opus`) | $4 | $20 | $0.20 |
+| Opus 5.6 (`opus`), and Opus 5.5 before it | $4 | $20 | $0.20 |
 | Opus 5 (was `opus`) | $5 | $25 | $0.50 |
-| Sonnet 5.5 (`sonnet`) | $2 | $10 | $0.20 |
+| Sonnet 5.6 (`sonnet`), and Sonnet 5.5 before it | $2 | $10 | $0.10 |
 | Sonnet 5 (was `sonnet`) | $2 | $10 | $0.20 |
 | Haiku 5.5 (`haiku`), prompt ≤ 100K tokens | $0.10 | $0.50 | $0.01 |
 | Haiku 5.5 (`haiku`), prompt > 100K tokens | $0.50 | $2.50 | $0.05 |
@@ -85,7 +137,8 @@ have cost about half as much. Hence:
   `workorder-rounds.js` spawns its own amendments as `planner-medium` with
   `model: 'opus'`.
 - **Reviewers, live-operator and the docs row → `opus`/`medium`
-  (2026-10-06, #436).** Until then `sdk-contract-reviewer`,
+  (2026-10-06, #436; two reviewers moved back to `sonnet` on 2026-12-30,
+  above).** Until then `sdk-contract-reviewer`,
   `tauri-command-reviewer`, `docs-sync-reviewer`, `decompile-output-guard`
   and `live-operator` ran sonnet/high, and the docs triage row's implementer
   ran `sonnet`. Artificial Analysis's Intelligence Index against cost per
@@ -148,6 +201,7 @@ automatic escalation above (these were the reasons to reach for `fable`):
   Runtime" warns about — the failure mode inverts, and the blast radius is the
   player's session.
 
-Not on a routine change, or the implementer or a reviewer — those run at high
+Not on a routine change, or a reviewer, and `implementer-xhigh` only on the
+two hard triage rows — those roles run at high
 volume, where more thinking per turn is real money for no measured gain —
 and not as the default planner, which is 22% of spend already.

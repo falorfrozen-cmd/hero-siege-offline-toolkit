@@ -283,8 +283,9 @@ this machine can read, and say what you found.
   list functions and strings,
   decompile, xrefs, callers, callees and call graph, function info). It serves
   a copy of the research project, so it never locks the original. The planner
-  and its effort variants, `implementer`, `implementer-medium`, `consultant`
-  and `consultant-max` carry those read tools and no write or debugger tool.
+  and its effort variants, `implementer`, `implementer-medium`,
+  `implementer-xhigh`, `consultant` and `consultant-max` carry those read tools
+  and no write or debugger tool.
   Under Claude Code that `tools:` allowlist keeps the MCP write tools off them,
   but it does not stop a Bash `curl` to the server's REST port, and Codex has
   no allowlist at all, so the ban on writes and debugging through either route
