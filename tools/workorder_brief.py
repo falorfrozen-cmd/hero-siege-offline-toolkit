@@ -800,7 +800,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reviewers")
     p.add_argument("--submodules")
     p.add_argument("--implementer-model", dest="implementer_model", choices=("opus", "sonnet"))
-    p.add_argument("--implementer-effort", dest="implementer_effort", choices=("high", "medium"))
+    p.add_argument("--implementer-effort", dest="implementer_effort", choices=("high", "medium", "xhigh"))
     p.add_argument("--research-headings", dest="research_headings")
     p.add_argument("--answered")
     p.add_argument("--first-implementation", dest="first_implementation", action="store_true")

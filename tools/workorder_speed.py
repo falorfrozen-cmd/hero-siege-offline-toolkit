@@ -520,7 +520,7 @@ def implementer_checks(subs: list) -> dict:
             "rate": (caught / ran) if ran else None}
 
 
-PHASE_AGENT_TYPES = {"implementer", "implementer-medium", "verifier", "planner", "live-operator"}
+PHASE_AGENT_TYPES = {"implementer", "implementer-medium", "implementer-xhigh", "verifier", "planner", "live-operator"}
 
 
 def driver_context(driver: wa.AgentTranscript) -> dict:

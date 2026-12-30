@@ -1755,12 +1755,16 @@ class ModelAndCostTests(TempDirMixin, unittest.TestCase):
         # The fact the implementer's tier move rests on.
         self.assertEqual(wa.MODEL_PRICES["claude-opus-5-5"][2], wa.MODEL_PRICES["claude-sonnet-5"][2])
 
-    def test_sonnet_5_5_is_priced(self):
-        records = with_model(make_turns(1, input_tokens=0, cache_read=1_000_000, output_tokens=0), "claude-sonnet-5-5")
+    def test_the_5_6_models_cost_what_the_5_5_ones_do(self):
+        for tier in ("opus", "sonnet"):
+            self.assertEqual(wa.MODEL_PRICES[f"claude-{tier}-5-6"], wa.MODEL_PRICES[f"claude-{tier}-5-5"])
+
+    def test_sonnet_reads_cache_at_half_of_opus_s_price(self):
+        records = with_model(make_turns(1, input_tokens=0, cache_read=1_000_000, output_tokens=0), "claude-sonnet-5-6")
         b = SessionBuilder(self.tmp_path).driver([turn(0, 9000)]).subagent("docs-sync-reviewer", "docs-sync-reviewer:r0", records)
         session, _ = b.evaluate()
         row = [r for r in wa.build_table(session) if r["agent_type"] == "docs-sync-reviewer"][0]
-        self.assertAlmostEqual(row["cost_usd"], 0.20, places=2)
+        self.assertAlmostEqual(row["cost_usd"], 0.10, places=2)
 
     def test_haiku_5_5_picks_its_rate_card_per_turn_by_prompt_length(self):
         # One turn at a 100K prompt (short card, $0.01/M cache reads) and one

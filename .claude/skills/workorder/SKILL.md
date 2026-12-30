@@ -91,8 +91,8 @@ about whether it can. These are checkable:
 
 | The change… | Start at |
 |---|---|
-| **introduces or changes concurrency** — threads, async boundaries, a new `#[tauri::command]` that touches disk or network, anything that can deadlock or race | planner `planner-xhigh`, implementer `implementer` |
-| must **establish an unknown game mechanism**, not verify a suspected one — the "which of N candidates does X" shape | planner `planner-xhigh`, implementer `implementer` |
+| **introduces or changes concurrency** — threads, async boundaries, a new `#[tauri::command]` that touches disk or network, anything that can deadlock or race | planner `planner-xhigh`, implementer `implementer-xhigh` |
+| must **establish an unknown game mechanism**, not verify a suspected one — the "which of N candidates does X" shape | planner `planner-xhigh`, implementer `implementer-xhigh` |
 | falls in the **suspend-the-game-loop class** (`AGENTS.md`) | stop — read `ForgePact/docs/menu-pause-plan.md` §0 with the user before planning at all |
 | touches **only docs, tests or config** — no product source, no hook, no binding | planner `planner-medium`, implementer `implementer-medium` |
 | everything else — including hook attachment and three-binding contracts, which had their own `opus`/`opus` rows when the default implementer was `sonnet` | the agents' own pins (`planner` and `implementer`, both opus/high) |
@@ -103,20 +103,18 @@ variants: `planner-xhigh` is `planner` at `xhigh` effort, generated from
 same instructions word for word. Spawn the variant as the `subagent_type`;
 the `Agent` tool takes a `model` per call but no effort, so the name is the
 only way to choose one. In workflow mode the args carry `implementerEffort`
-(`high` or `medium`) and `implementerModel`, set with `--launch-args`'
+(`high`, `medium` or `xhigh`) and `implementerModel`, set with `--launch-args`'
 `--implementer-effort` and `--implementer-model`. Every variant runs on `opus`
 unless a row names another model. `fable` is not a tier: the owner's
-license dropped it on 2026-10-05, so the pipeline escalates effort on
-`opus` wherever it once escalated to `fable` (§ "Model tiers").
+license dropped it on 2026-10-05, and Opus 5.6 now scores above Fable 5.2 at
+every effort for less, so the pipeline escalates effort on `opus`
+(§ "Model tiers").
 
 The implementer's default is `opus` since 2026-09-22 (see "Model tiers"):
-Opus 5.5 reads cache at Sonnet 5's price, and 99% of an implementer's tokens
-are cache reads, so the tier costs about the same per token while the Sonnet
-tail (p90 46.8M tokens, max 78.9M) was what hit the round caps. The docs row
-ran `sonnet` until 2026-10-06; it now runs `implementer-medium` on `opus`
-too, because at medium effort Opus 5.5 scores ahead of Sonnet 5.5 for about
-the same cost on cache-read work ([`model-tiers.md`](model-tiers.md),
-"Reviewers, live-operator and the docs row → `opus`/`medium`").
+the Sonnet 5 tail (p90 46.8M tokens, max 78.9M) was what hit the round caps.
+The docs row ran `sonnet` until 2026-10-06; it now runs `implementer-medium`
+on `opus` too. Opus 5.6 at medium scores 58.9 against Sonnet 5.6's 49.1
+([`model-tiers.md`](model-tiers.md) § "The 5.6 models").
 `implementerModel: 'sonnet'` (`--implementer-model sonnet`) still
 works for a run the owner asks to put on it.
 
@@ -844,7 +842,7 @@ the Workflow tool requires, so don't ask again. It carried
 
 ```bash
 py -3 tools/workorder_brief.py --launch-args <slug> [--reviewers <name,...>] \
-    [--implementer-effort high|medium] [--implementer-model opus|sonnet] \
+    [--implementer-effort high|medium|xhigh] [--implementer-model opus|sonnet] \
     [--research-headings '<heading>'] [--first-implementation] [--answered <id,...>] [--final-gate]
 ```
 
@@ -1078,8 +1076,10 @@ source's `effort-variants:` line. Spawn the variant by name, in a driver's
 `Agent` call and in `workorder-rounds.js` alike: the `Agent` tool takes no
 effort, and the name is the one spelling the audit can see. `fable` is not a
 tier (the owner's license dropped it on 2026-10-05). Fixed tiers:
-`verifier` haiku/medium, `instrument-blindness-reviewer` opus/high, the other
-reviewers and `live-operator` opus/medium. The driver is the session itself:
+`verifier` haiku/medium, `instrument-blindness-reviewer` opus/high,
+`sdk-contract-reviewer`, `tauri-command-reviewer` and `live-operator`
+opus/medium, `docs-sync-reviewer` and `decompile-output-guard`
+sonnet/medium. The driver is the session itself:
 run it on `opus` at `medium`, `high` for a session whose product is the
 driver's own judgement.
 
@@ -1090,6 +1090,7 @@ driver's own judgement.
 | `planner-xhigh` | opus / xhigh | the concurrency and unknown-mechanism triage rows |
 | `planner-max` | opus / max | the second replan |
 | `implementer-medium` | opus / medium | every patch round; the docs/tests/config triage row |
+| `implementer-xhigh` | opus / xhigh | the concurrency and unknown-mechanism triage rows (`--implementer-effort xhigh`) |
 | `implementer` | opus / high | everything else |
 | `consultant` | opus / xhigh | the default consultation |
 | `consultant-max` | opus / max | a question from a `planner-xhigh` triage row |
@@ -1097,6 +1098,6 @@ driver's own judgement.
 **Read [`model-tiers.md`](model-tiers.md)** before changing a tier, adding an
 effort level, or answering a cost question: the prices, the measurements
 behind each choice (implementer → opus, the amendment planner's pin and its
-R27 audit, reviewers at medium, verifier on haiku), and when to reach for
+R27 audit, the two checklist reviewers on sonnet, verifier on haiku), and when to reach for
 `planner-xhigh` or `consultant-max` beyond the automatic escalation are
 there.

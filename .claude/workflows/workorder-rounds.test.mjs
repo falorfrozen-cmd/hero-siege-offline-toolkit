@@ -1055,6 +1055,8 @@ test('effort: implementerEffort picks the implementer variant, and bad tiers are
   const rec = (label, prompt, opts) => { seen[label] = opts; return standard()(label) }
   await run({ ...BASE, implementerEffort: 'medium' }, rec)
   assert.equal(seen['implementer:r0'].agentType, 'implementer-medium')
+  await run({ ...BASE, implementerEffort: 'xhigh' }, rec)
+  assert.equal(seen['implementer:r0'].agentType, 'implementer-xhigh', 'a hard triage row')
   await run(BASE, rec)
   assert.equal(seen['implementer:r0'].agentType, 'implementer', 'control: no implementerEffort keeps the pinned agent')
   // A patch round applies fixes already written down, so it runs at medium

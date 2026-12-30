@@ -358,7 +358,8 @@ class TestThePipelineSaysSo(unittest.TestCase):
         for spawn in ("model: fable", "`model: fable`", "planner `fable`"):
             self.assertNotIn(spawn, text)
         named = set(re.findall(r"`((?:planner|implementer|consultant)-(?:low|medium|high|xhigh|max))`", text))
-        self.assertTrue({"planner-medium", "planner-xhigh", "planner-max", "implementer-medium", "consultant-max"} <= named, named)
+        self.assertTrue({"planner-medium", "planner-xhigh", "planner-max", "implementer-medium", "implementer-xhigh",
+                         "consultant-max"} <= named, named)
         for name in named:
             self.assertTrue((REPO / ".claude" / "agents" / f"{name}.md").is_file(), f"SKILL.md names {name}, which no sync generated")
 

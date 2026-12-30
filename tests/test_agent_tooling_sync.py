@@ -130,6 +130,27 @@ class TestDerivedCopiesAreCurrent(unittest.TestCase):
         for name in sync.CLAUDE_ONLY_SKILLS:
             self.assertTrue((REPO / ".claude" / "skills" / name / "SKILL.md").is_file(), name)
 
+    def test_every_agent_runs_at_the_tier_the_docs_name(self):
+        """model-tiers.md § "The 5.6 models" (#577). A tier change edits this
+        table and that file together."""
+        want = {
+            "planner": ("opus", "high"), "planner-medium": ("opus", "medium"),
+            "planner-xhigh": ("opus", "xhigh"), "planner-max": ("opus", "max"),
+            "implementer": ("opus", "high"), "implementer-medium": ("opus", "medium"),
+            "implementer-xhigh": ("opus", "xhigh"),
+            "consultant": ("opus", "xhigh"), "consultant-max": ("opus", "max"),
+            "instrument-blindness-reviewer": ("opus", "high"),
+            "sdk-contract-reviewer": ("opus", "medium"), "tauri-command-reviewer": ("opus", "medium"),
+            "docs-sync-reviewer": ("sonnet", "medium"), "decompile-output-guard": ("sonnet", "medium"),
+            "live-operator": ("opus", "medium"),
+            "verifier": ("haiku", "medium"), "scribe": ("haiku", "low"),
+        }
+        got = {}
+        for path in (REPO / ".claude" / "agents").glob("*.md"):
+            fields, _ = sync.parse_frontmatter(path.read_text(encoding="utf-8"))
+            got[path.stem] = (fields.get("model"), fields.get("effort"))
+        self.assertEqual(got, want)
+
 
 class TestCodexHooks(unittest.TestCase):
     def test_codex_runs_the_same_dispatcher_as_claude(self):

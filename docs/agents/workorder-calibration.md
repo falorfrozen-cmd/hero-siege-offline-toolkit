@@ -1483,3 +1483,32 @@ every commit (2026-10-12)?
   `item_implementers` once a plan of shared-file items has run.
 - The driver context of a `--to-file` launch of a large items plan, against
   the 374,710-token peak above.
+
+# The 5.6 models: an xhigh implementer and two reviewers on Sonnet (2026-12-30)
+
+## The question
+
+Issue #577. Claude Opus 5.6 and Sonnet 5.6 replaced the 5.5 models behind the
+`opus` and `sonnet` aliases at the same prices. Which tiers should change?
+
+## What changed
+
+- `implementer-xhigh` (opus/xhigh) runs the concurrency and unknown-mechanism
+  triage rows, which ran `implementer` at `high`. `workorder-rounds.js` and
+  `workorder_brief.py --implementer-effort` accept `xhigh`.
+- `docs-sync-reviewer` and `decompile-output-guard`: opus/medium to
+  sonnet/medium, on a replay of past reviews done in the sister project
+  ExilePact2 (2026-12-23). The other reviewers were not trialled and stay.
+- `MODEL_PRICES` gained the 5.6 models, and Sonnet 5.5's cache-read price is
+  corrected from $0.20 to $0.10. Comparisons above that put Sonnet's cache
+  reads level with Opus's overstate Sonnet's cost by up to 2x.
+
+The index figures and the reasoning are in
+`.claude/skills/workorder/model-tiers.md` § "The 5.6 models".
+
+## Not yet measured
+
+- Rounds, tokens and findings per role on these tiers in this repository, and
+  whether the R8/R9 budgets, set on Opus 5 and 5.5, still fit.
+- Whether a Sonnet `docs-sync-reviewer` misses here what `ai-review` then
+  finds. The replay's cases came from the other project.
